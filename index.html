@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashing Lights CAD &amp; MDT System</title>
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #101726;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2a42;
+      --bg-input: #0c121e;
+      --border: #25334d;
+      --border-bright: #374b70;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #131e33 0%, var(--bg-app) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input, select, textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-discord {
+      background: #5865F2;
+      color: #fff;
+    }
+
+    .btn-discord:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .dept-DISPATCH { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .dept-POLICE { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .dept-CHP { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.55); }
+    .dept-SHERIFF { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .dept-FIRE { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .dept-EMS { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .dept-DOT { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .dept-CIV { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+
+    /* HOME MENU SCREEN */
+    #home-screen {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero-box {
+      background: linear-gradient(135deg, rgba(16, 23, 38, 0.95), rgba(22, 34, 58, 0.95));
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 3.5vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 720px;
+      margin-top: 8px;
+      font-size: 0.98rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .panel h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .panel p {
+      color: var(--text-muted);
+      font-size: 0.87rem;
+    }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .callsign-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .callsign-prefix-text {
+      color: var(--text-muted);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .callsign-num-input {
+      width: 68px !important;
+      padding: 5px 7px !important;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .callsign-live-preview {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: #86efac;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    /* CAD WORKSPACE */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 30, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .signal100-btn {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 8px 14px;
+      border: 1px solid #f87171;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .signal100-banner {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c, #7f1d1d);
+      border-bottom: 2px solid #fca5a5;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: pulseAlert 1.2s infinite alternate;
+    }
+
+    @keyframes pulseAlert {
+      from { filter: brightness(0.95); }
+      to { filter: brightness(1.18); }
+    }
+
+    .ping-banner {
+      background: rgba(56, 189, 248, 0.14);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ping-banner.removed {
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .workspace-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr 310px;
+      gap: 14px;
+      padding: 14px 16px 36px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status-btn {
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .status-btn.active {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    .call-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .call-card.prio-1 {
+      border-left-color: var(--accent-red);
+      background: rgba(127, 29, 29, 0.18);
+    }
+
+    .call-card.prio-2 {
+      border-left-color: var(--accent-amber);
+    }
+
+    .multi-unit-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .unit-pick-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+    }
+
+    .unit-pick-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-blue);
+      color: #e0f2fe;
+    }
+
+    .unit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-bright);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 2px;
+    }
+
+    .unit-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-box {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .log-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* LA COUNTY MDT THEME ACCENTS */
+    .lac-header-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(15, 34, 66, 0.95), rgba(24, 48, 88, 0.95));
+      border-bottom: 1px solid #2b4c7e;
+      padding: 6px 16px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
+    }
+
+    .district-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-weight: 700;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+
+    .lac-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+
+    /* DISCORD GATE SCREEN */
+    #discord-gate-screen {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .discord-card {
+      background: linear-gradient(145deg, rgba(16, 23, 38, 0.96), rgba(24, 38, 66, 0.96));
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .discord-status-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+
+    .pinned-overlay {
+      position: fixed !important;
+      top: 14px;
+      right: 14px;
+      width: 440px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      z-index: 55;
+      border: 2px solid var(--accent-blue);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .compact-mode .workspace-layout {
+      grid-template-columns: 1fr;
+      padding: 10px 12px 24px;
+    }
+
+    .compact-mode .lac-header-strip {
+      font-size: 0.7rem;
+      padding: 5px 10px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 0. DISCORD SERVER PERMISSION GATE -->
+  <section id="discord-gate-screen">
+    <div class="discord-card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <span class="badge dept-DISPATCH">Discord Server Gate</span>
+        <span id="discord-guild-pill" class="badge" style="background:rgba(148,163,184,0.14); color:#cbd5e1; border:1px solid var(--border);">Guild Check: Pending</span>
+      </div>
+
+      <h1 style="font-size:clamp(1.5rem, 3vw, 2rem); font-weight:800; margin-bottom:8px;">Join the Discord Server to Unlock CAD</h1>
+      <p style="color:var(--text-muted); font-size:0.94rem;">
+        Access to the <strong>LA County MDT // Flashing Lights CAD</strong> is restricted to members of your Discord server.
+        Join the Discord server first, then verify with your Discord account to unlock your assigned CAD divisions.
+      </p>
+
+      <div class="discord-status-box">
+        <div><strong>Server Verification:</strong> <span style="color:var(--accent-blue);">Configured (Private)</span></div>
+        <div style="margin-top:4px;"><strong>Status:</strong> <span id="discord-gate-status" style="color:#fcd34d;">Not verified in server yet.</span></div>
+        <div style="margin-top:4px;"><strong>Allowed Divisions From Roles:</strong> <span id="discord-allowed-depts" style="color:#7dd3fc;">Pending verification</span></div>
+      </div>
+
+      <div id="discord-gate-alert" class="error-msg hidden">
+        You must join the Discord server first and hold an approved CAD role before you can open the CAD.
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <a id="discord-join-link" href="https://discord.gg/C6BRGSHCRm" target="_blank" rel="noopener noreferrer" class="btn btn-primary">1. Join Discord Server ↗</a>
+        <button type="button" class="btn btn-discord" onclick="loginWithDiscord()">2. Login with Discord</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. HOME MENU SCREEN -->
+  <section id="home-screen" class="hidden">
+    <div class="hero-box">
+      <div class="hero-top">
+        <div>
+          <span class="badge dept-SHERIFF">LA County MDT • Flashing Lights CAD</span>
+          <h1 class="hero-title">LA County Mobile Data Terminal &amp; CAD</h1>
+          <p class="hero-sub">
+            Coordinate emergency responses, manage 10-codes, create Civilian characters synced with NCIC/DMV records,
+            and run division-specific Mobile Data Terminals for <em>Flashing Lights</em> sessions.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="goToLogin()">Proceed to Login →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title"><span>How The CAD System Works</span></div>
+    <div class="grid-4">
+      <div class="panel">
+        <div class="step-num">1</div>
+        <h3>Open Login &amp; Select Division</h3>
+        <p>Click <strong>Proceed to Login</strong>, enter your unit number, name, and access code <strong>0920</strong> to sign into your authorized division.</p>
+      </div>
+      <div class="panel">
+        <div class="step-num">2</div>
+        <h3>Set 10-Code &amp; Handle Pings</h3>
+        <p>Switch between 10-8 Available, 10-15 En Route, 10-97 On Scene, 10-6 Busy, and 10-7 Out of Service. Hear distinct attach/remove pings when Dispatch updates your call.</p>
+      </div>
+      <div class="panel">
+        <div class="step-num">3</div>
+        <h3>Dispatch &amp; Unit Visibility</h3>
+        <p><strong>Dispatch</strong> views all active units across departments and assigns units to calls. Field units see their own telemetry and self-attach controls.</p>
+      </div>
+      <div class="panel">
+        <div class="step-num">4</div>
+        <h3>MDTs, Civilians &amp; Signal 100</h3>
+        <p>Civilians create characters and vehicles synced to NCIC/DMV and place 911 calls. Triggering <strong>Signal 100</strong> requires a location and plays a panic alarm.</p>
+      </div>
+    </div>
+
+    <div class="section-title"><span>Supported Divisions</span></div>
+    <div class="grid-3">
+      <div class="panel">
+        <span class="badge dept-DISPATCH" style="margin-bottom:8px;">Dispatch</span>
+        <h3>Dispatch Control</h3>
+        <p>Creates 911 calls, views all available units across agencies, assigns/removes units with pings, and manages Signal 100 &amp; BOLOs.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-POLICE" style="margin-bottom:8px;">LAPD (Police)</span>
+        <h3>Police Department</h3>
+        <p>Responds to law enforcement dispatches, runs NCIC/DMV plate and citizen lookups, issues citations/warrants, and posts BOLOs.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-CHP" style="margin-bottom:8px;">CHP (Highway Patrol)</span>
+        <h3>California Highway Patrol</h3>
+        <p>Patrols highways and corridors (such as N-4, N-20, and A-60), handles traffic enforcement and pursuit support, and runs NCIC/DMV checks.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-SHERIFF" style="margin-bottom:8px;">LASD (Sheriff)</span>
+        <h3>Sheriff's Office</h3>
+        <p>Handles county/highway patrol calls, accesses full law enforcement MDT &amp; NCIC/DMV tools, and coordinates emergency responses.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-FIRE" style="margin-bottom:8px;">LAFD / LAcoFD (Fire)</span>
+        <h3>Fire Department</h3>
+        <p>Manages structure fires, hazmat, rescue calls, and apparatus status updates from the Fire MDT panel.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-EMS" style="margin-bottom:8px;">EMS</span>
+        <h3>Emergency Medical Service</h3>
+        <p>Responds to medical emergencies, tracks patient transport status, and logs treatment notes on the EMS MDT.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-DOT" style="margin-bottom:8px;">CalTrans (DOT)</span>
+        <h3>Department of Transportation</h3>
+        <p>Handles road hazards, disabled vehicles, traffic control, and scene clearance updates via the DOT MDT.</p>
+      </div>
+      <div class="panel">
+        <span class="badge dept-CIV" style="margin-bottom:8px;">Civilian</span>
+        <h3>Civilian Portal</h3>
+        <p>Create custom civilian characters, register vehicles/plates into NCIC/DMV, and call 911 directly into Dispatch.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:10px;">
+      <button class="btn btn-primary" onclick="goToLogin()">Proceed to Login Screen →</button>
+    </div>
+  </section>
+
+  <!-- 2. LOGIN SCREEN -->
+  <section id="login-screen" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <button class="btn btn-ghost btn-sm" onclick="goToHome()">← Back to Home Menu</button>
+      <span class="badge dept-DISPATCH">Access Code Required</span>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:1.2rem; margin-bottom:4px;">CAD / MDT Login</h2>
+      <p style="margin-bottom:14px;">Sign in with your unit number, name, division, and enter code.</p>
+
+      <div id="login-error" class="error-msg hidden"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="field-group">
+          <label for="login-dept">Department</label>
+          <select id="login-dept">
+            <option value="DISPATCH">Dispatch</option>
+            <option value="POLICE">LAPD (Police)</option>
+            <option value="CHP">CHP (Highway Patrol)</option>
+            <option value="SHERIFF">LASD (Sheriff)</option>
+            <option value="FIRE">LAFD / LAcoFD (Fire)</option>
+            <option value="EMS">EMS</option>
+            <option value="DOT">CalTrans (DOT)</option>
+            <option value="CIV">Civilian</option>
+          </select>
+        </div>
+        <div id="fire-unit-type-group" class="field-group hidden">
+          <label for="login-fire-unit-type">LAFD / LAcoFD Apparatus Type</label>
+          <select id="login-fire-unit-type" onchange="updateCallsignPlaceholderForDept()">
+            <option value="E">E — Engine (E-##)</option>
+            <option value="T">T — Tower (T-##)</option>
+            <option value="USR">USAR — Urban Search And Rescue (USR-##)</option>
+            <option value="BC">BC — Battalion Chief (BC-##)</option>
+            <option value="Brush">B — Brush (Brush-##)</option>
+          </select>
+        </div>
+        <div id="callsign-field-group" class="field-group">
+          <label id="login-callsign-label" for="login-callsign">Unit Number</label>
+          <div class="callsign-preview-box">
+            <span id="login-callsign-prefix" class="callsign-prefix-text">CNTL-</span>
+            <input id="login-callsign" class="callsign-num-input" type="text" inputmode="numeric" minlength="2" maxlength="3" pattern="\d{2,3}" placeholder="##/###" oninput="enforceDigitsOnly(this); updateLiveCallsignPreview();" required />
+            <span id="login-callsign-preview" class="callsign-live-preview">CNTL-##</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="login-name">Personnel / Character Name</label>
+          <input id="login-name" type="text" placeholder="Enter your name" required />
+        </div>
+        <div class="field-group">
+          <label for="login-code">Enter Code</label>
+          <input id="login-code" type="password" placeholder="Enter access code" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Log In to CAD</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. CAD WORKSPACE -->
+  <section id="cad-workspace" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong style="font-size:0.98rem;">LA COUNTY MDT // CAD</strong>
+        <span id="active-user-badge" class="badge dept-DISPATCH">DISPATCH</span>
+        <span id="active-status-pill" class="badge" style="background:rgba(34,197,94,0.16); color:#86efac; border:1px solid rgba(34,197,94,0.4);">10-8 Available</span>
+      </div>
+      <div class="topbar-right">
+        <button id="pin-overlay-btn" class="btn btn-ghost btn-sm" onclick="togglePinnedOverlay()">📌 Pin MDT</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCompactHud()">Compact View</button>
+        <button class="btn btn-primary btn-sm" onclick="openPopOutWindow()">⧉ Pop-Out MDT</button>
+        <button class="signal100-btn btn-sm" onclick="openSignal100Modal()">🚨 SIGNAL 100</button>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Log Out</button>
+      </div>
+    </header>
+
+    <!-- LA County MDT Status Strip -->
+    <div class="lac-header-strip">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="lac-district-tag" class="district-badge">CITY DISTRICT (LA)</span>
+        <span id="lac-agencies-line" style="color:#e2e8f0; font-weight:600;">LAPD (Police) / CHP (Highway Patrol) / LASD (Sheriff) / LAFD (Fire) / EMS / CalTrans (DOT)</span>
+        <span>•</span>
+        <span>SECTOR: <strong id="lac-beat-display" style="color:#fff;">CITY MARINA (GRID 30-50)</strong></span>
+        <span>•</span>
+        <span>CH: <strong id="lac-channel-display" style="color:#7dd3fc;">TAC-1 (PRIMARY)</strong></span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+        <select id="lac-district-select" onchange="setDistrictMode(this.value)" style="width:auto; padding:3px 8px; font-size:0.74rem;">
+          <option value="CITY">District: City (LAPD / CHP / LASD / LAFD / EMS / DOT)</option>
+          <option value="COUNTY">District: Full County (CHP / LASD / LAcoFD / EMS / DOT)</option>
+        </select>
+        <select id="lac-beat-select" onchange="setLacBeat(this.value)" style="width:auto; padding:3px 8px; font-size:0.74rem;">
+          <option value="CITY MARINA (GRID 30-50)">Grid: City Marina (30-50)</option>
+          <option value="PORT (GRID 45-60)">Grid: Port (45-60)</option>
+          <option value="SUBURBS WEST (GRID 65-75)">Grid: Suburbs West (65-75)</option>
+          <option value="SUBURBS EAST (GRID 55-70)">Grid: Suburbs East (55-70)</option>
+          <option value="COD TOWN (GRID 65-80)">Grid: Cod Town (65-80)</option>
+          <option value="BEACH TOWN (GRID 5-15)">Grid: Beach Town (5-15)</option>
+          <option value="N-4 / N-20 / A-60 CORRIDOR">Corridor: N-4 / N-20 / A-60</option>
+        </select>
+        <select id="lac-channel-select" onchange="setLacChannel(this.value)" style="width:auto; padding:3px 8px; font-size:0.74rem;">
+          <option value="TAC-1 (PRIMARY)">Freq: TAC-1 (Primary)</option>
+          <option value="TAC-2 (COUNTY)">Freq: TAC-2 (County)</option>
+          <option value="EMERG-NET">Freq: Emerg-Net</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Signal 100 Active Banner -->
+    <div id="signal100-banner" class="signal100-banner hidden">
+      <div>
+        <strong style="font-size:0.96rem;">🚨 SIGNAL 100 ACTIVE — EMERGENCY TRAFFIC ONLY</strong>
+        <div id="signal100-details" style="font-size:0.84rem; margin-top:2px;"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="mute-alarm-btn" class="btn btn-ghost btn-sm" onclick="toggleMuteAlarm()">Mute Siren</button>
+        <button class="btn btn-warning btn-sm" onclick="clearSignal100()">Clear Signal 100</button>
+      </div>
+    </div>
+
+    <!-- Dispatch Tone Active Banner (EMS / FD / PD) -->
+    <div id="dispatch-tone-banner" class="ping-banner hidden">
+      <div>
+        <strong id="dispatch-tone-title" style="font-size:0.9rem;">🔔 DISPATCH TONE ACTIVE</strong>
+        <div id="dispatch-tone-details" style="font-size:0.82rem; margin-top:2px;"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearDispatchTone()">Clear Tone</button>
+    </div>
+
+    <!-- PD Panic Button Active Banner -->
+    <div id="pd-panic-banner" class="signal100-banner hidden">
+      <div>
+        <strong style="font-size:0.96rem;">🆘 PD PANIC BUTTON ACTIVATED — OFFICER IN DISTRESS</strong>
+        <div id="pd-panic-details" style="font-size:0.84rem; margin-top:2px;"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="mute-panic-btn" class="btn btn-ghost btn-sm" onclick="toggleMuteAlarm()">Mute Siren</button>
+        <button class="btn btn-warning btn-sm" onclick="clearPdPanic()">Clear Panic</button>
+      </div>
+    </div>
+
+    <!-- Dispatch Attach / Remove Ping Banner -->
+    <div id="dispatch-ping-banner" class="ping-banner hidden">
+      <span id="dispatch-ping-text" style="font-size:0.86rem; font-weight:700;"></span>
+      <button class="btn btn-ghost btn-sm" onclick="dismissPingBanner()">Dismiss</button>
+    </div>
+
+    <div class="workspace-layout">
+      <!-- LEFT COLUMN: 10-CODES & MY TELEMETRY -->
+      <aside>
+        <div id="unit-telemetry-panel" class="panel" style="margin-bottom:14px;">
+          <div class="section-title"><span>10-Code Status</span></div>
+          <div class="status-grid" id="status-buttons">
+            <button class="status-btn" data-status="10-8 Available" onclick="setMyStatus('10-8 Available')">10-8 Available</button>
+            <button class="status-btn" data-status="10-15 En Route" onclick="setMyStatus('10-15 En Route')">10-15 En Route</button>
+            <button class="status-btn" data-status="10-97 On Scene" onclick="setMyStatus('10-97 On Scene')">10-97 On Scene</button>
+            <button class="status-btn" data-status="10-6 Busy" onclick="setMyStatus('10-6 Busy')">10-6 Busy</button>
+            <button class="status-btn" data-status="10-7 Out of Service" onclick="setMyStatus('10-7 Out of Service')">10-7 Out of Service</button>
+            <button class="status-btn" data-status="10-23 Standby" onclick="setMyStatus('10-23 Standby')">10-23 Standby</button>
+          </div>
+
+          <div class="section-title" style="margin-top:10px;"><span>My Unit Telemetry</span></div>
+          <div id="my-telemetry-box" class="unit-row"></div>
+        </div>
+
+        <div id="civ-sidebar-panel" class="panel hidden" style="margin-bottom:14px;">
+          <div class="section-title"><span>Civilian Mode</span></div>
+          <p style="font-size:0.82rem; margin-bottom:10px;">Unit 10-codes and responder telemetry are hidden while on civilian duty.</p>
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="switchTab('civilian')">Manage Civilian Character</button>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: TABS FOR CALLS, MDT, CIVILIAN PORTAL, NCIC & BOLOS -->
+      <main>
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-tab="calls" onclick="switchTab('calls')">Active Calls</button>
+          <button id="tab-btn-mdt" class="tab-btn" data-tab="mdt" onclick="switchTab('mdt')">Division MDT</button>
+          <button class="tab-btn" data-tab="civilian" onclick="switchTab('civilian')">Civilian Character</button>
+          <button class="tab-btn" data-tab="ncic" onclick="switchTab('ncic')">NCIC / DMV &amp; BOLOs</button>
+        </div>
+
+        <!-- TAB 1: ACTIVE CALLS -->
+        <div id="tab-calls">
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="section-title"><span>Create 911 / CAD Call</span></div>
+            <form onsubmit="createCall(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+              <input id="call-type" type="text" placeholder="Call Type (e.g. Traffic Stop)" required />
+              <input id="call-loc" type="text" placeholder="Location (e.g. Highway 1)" required />
+              <select id="call-dept">
+                <option value="POLICE">LAPD (Police)</option>
+                <option value="CHP">CHP (Highway Patrol)</option>
+                <option value="SHERIFF">LASD (Sheriff)</option>
+                <option value="FIRE">LAFD / LAcoFD (Fire)</option>
+                <option value="EMS">EMS</option>
+                <option value="DOT">CalTrans (DOT)</option>
+                <option value="MULTI">Multi-Agency</option>
+              </select>
+              <select id="call-prio">
+                <option value="1">Priority 1 (Emergency)</option>
+                <option value="2" selected>Priority 2 (Urgent)</option>
+                <option value="3">Priority 3 (Routine)</option>
+              </select>
+              <input id="call-notes" type="text" placeholder="Details / Notes" style="grid-column: 1 / -2;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Create Call</button>
+            </form>
+          </div>
+
+          <div id="calls-list"></div>
+        </div>
+
+        <!-- TAB 2: DIVISION MDT -->
+        <div id="tab-mdt" class="hidden">
+          <div class="panel" id="mdt-content"></div>
+        </div>
+
+        <!-- TAB 3: CIVILIAN CHARACTER CREATOR & 911 -->
+        <div id="tab-civilian" class="hidden">
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="section-title"><span>Civilian Character Creator (Syncs to NCIC/DMV)</span></div>
+            <form onsubmit="saveCivilianCharacter(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
+              <input id="civ-name" type="text" placeholder="Full Name" required />
+              <input id="civ-dob" type="text" placeholder="DOB (MM/DD/YYYY)" required />
+              <input id="civ-license" type="text" placeholder="License #" required />
+              <select id="civ-lic-status">
+                <option value="Valid">License: Valid</option>
+                <option value="Suspended">License: Suspended</option>
+                <option value="None">License: None</option>
+              </select>
+              <input id="civ-plate" type="text" placeholder="Vehicle Plate" required />
+              <input id="civ-vehicle" type="text" placeholder="Vehicle Model / Color" required />
+              <input id="civ-address" type="text" placeholder="Address" required />
+              <input id="civ-notes" type="text" placeholder="Medical / Notes" />
+              <button type="submit" class="btn btn-success btn-sm" style="grid-column: 1 / -1;">Save Character &amp; Register Vehicle</button>
+            </form>
+          </div>
+
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="section-title"><span>Saved Civilian Characters</span></div>
+            <div id="civ-characters-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title"><span>Place Civilian 911 Call</span></div>
+            <form onsubmit="submitCiv911(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+              <input id="civ911-type" type="text" placeholder="Emergency Type (e.g. Accident / Fire)" required />
+              <input id="civ911-loc" type="text" placeholder="Your Location" required />
+              <input id="civ911-desc" type="text" placeholder="What is happening?" style="grid-column: 1 / -2;" required />
+              <button type="submit" class="btn btn-danger btn-sm">Call 911</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 4: NCIC / DMV & BOLOS -->
+        <div id="tab-ncic" class="hidden">
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="section-title"><span>NCIC / DMV Plate &amp; Citizen Lookup</span></div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input id="ncic-query" type="text" placeholder="Search name, license #, or vehicle plate..." oninput="renderNcicResults()" />
+            </div>
+            <div id="ncic-results"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title"><span>Active BOLOs</span></div>
+            <form onsubmit="addBolo(event)" style="display:flex; gap:8px; margin-bottom:10px;">
+              <input id="bolo-text" type="text" placeholder="Add BOLO description..." required />
+              <button type="submit" class="btn btn-warning btn-sm">Post BOLO</button>
+            </form>
+            <div id="bolo-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT COLUMN: DISPATCH-ONLY ROSTER & RADIO LOG -->
+      <aside>
+        <!-- ONLY DISPATCH CAN SEE ALL AVAILABLE UNITS & SET TONES -->
+        <div id="dispatch-roster-panel" class="panel hidden" style="margin-bottom:14px;">
+          <div class="section-title">
+            <span>All Units Roster (Dispatch Only)</span>
+            <span id="roster-count-badge" class="badge dept-DISPATCH">0</span>
+          </div>
+          <div id="dispatch-unit-roster"></div>
+
+          <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:12px;">
+            <div class="section-title"><span>Set Dispatch Tones (EMS / FD / PD)</span></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.78rem;">
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" id="tone-target-EMS" checked style="width:auto;" /> EMS Tone
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" id="tone-target-FD" checked style="width:auto;" /> FD Tone
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" id="tone-target-PD" style="width:auto;" /> PD Tone
+                </label>
+              </div>
+              <select id="dispatch-tone-type" style="font-size:0.8rem; padding:6px 8px;">
+                <option value="STRUCTURE FIRE / RESCUE TONE">Structure Fire / Rescue Tone (FD / EMS)</option>
+                <option value="MEDICAL ALS / TRANSPORT TONE">Medical ALS / Transport Tone (EMS)</option>
+                <option value="PRIORITY LAW RESPONSE TONE">Priority Law Response Tone (PD / LASD / CHP)</option>
+                <option value="ALL-CALL STATION TONE">All-Call Station Tone (EMS / FD / PD)</option>
+              </select>
+              <input id="dispatch-tone-loc" type="text" placeholder="Tone Location / Details" style="font-size:0.8rem; padding:6px 8px;" />
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="triggerDispatchTone()">🔔 Sound Dispatch Tone</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearDispatchTone()">Clear Tone</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title"><span>Radio &amp; CAD Log</span></div>
+          <div id="radio-log" class="log-box"></div>
+          <form onsubmit="sendRadioMessage(event)" style="display:flex; gap:6px;">
+            <input id="radio-input" type="text" placeholder="Transmit 10-code or traffic..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SIGNAL 100 LOCATION MODAL -->
+  <div id="signal100-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2 style="font-size:1.15rem; color:#fca5a5; margin-bottom:6px;">🚨 Signal 100 — Location Required</h2>
+      <p style="font-size:0.86rem; color:var(--text-muted);">
+        You must enter a location to activate Signal 100 and sound the emergency panic alarm.
+      </p>
+
+      <div class="preset-chips">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setSignalLocation('Highway 1')">Highway 1</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setSignalLocation('Downtown Main St')">Downtown Main St</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setSignalLocation('Harbor Pier 19')">Harbor Pier 19</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setSignalLocation('Forest Ridge Rd')">Forest Ridge Rd</button>
+      </div>
+
+      <div id="signal100-loc-error" class="error-msg hidden">Please enter a location before activating Signal 100.</div>
+
+      <div class="field-group">
+        <label for="signal100-location-input">Emergency Location</label>
+        <input id="signal100-location-input" type="text" placeholder="Enter exact location..." />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeSignal100Modal()">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="confirmSignal100()">Activate Signal 100</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_CODE = "0920";
+    // Set this to your deployed backend OAuth route (e.g. https://your-bot-app.onrender.com/auth/discord)
+    const BOT_AUTH_URL = "https://your-bot-app.onrender.com/auth/discord";
+
+    function loginWithDiscord() {
+      if (BOT_AUTH_URL.includes("your-bot-app.onrender.com")) {
+        const alertEl = document.getElementById("discord-gate-alert");
+        if (alertEl) {
+          alertEl.textContent = "Set BOT_AUTH_URL in index.html to your deployed Discord OAuth backend URL before going live.";
+          alertEl.classList.remove("hidden");
+        }
+        return;
+      }
+      window.location.href = BOT_AUTH_URL;
+    }
+
+    function applyAllowedDepartmentsToUI() {
+      const allowed = state.discord.allowedDepts || [];
+      const loginSelect = document.getElementById("login-dept");
+      if (loginSelect) {
+        Array.from(loginSelect.options).forEach(opt => {
+          const ok = allowed.includes(opt.value);
+          opt.disabled = !ok;
+        });
+        const firstAllowed = allowed[0];
+        if (firstAllowed) loginSelect.value = firstAllowed;
+      }
+    }
+
+    function verifyDiscordRoleIds(userRoleIds) {
+      const ids = Array.isArray(userRoleIds) ? userRoleIds.map(String) : [];
+      const matched = Object.entries(state.discord.roleMap)
+        .filter(([, roleId]) => roleId && ids.includes(String(roleId)))
+        .map(([dept]) => dept);
+      verifyDiscordRoles(matched);
+    }
+
+    function verifyDiscordRoles(matchedDepts) {
+      const alertEl = document.getElementById("discord-gate-alert");
+      const statusEl = document.getElementById("discord-gate-status");
+      const pillEl = document.getElementById("discord-guild-pill");
+      const allowedEl = document.getElementById("discord-allowed-depts");
+
+      if (!matchedDepts || matchedDepts.length === 0) {
+        state.discord.verified = false;
+        state.discord.allowedDepts = [];
+        alertEl.textContent = "Access Denied — You must be in the Discord server and hold at least one approved division role to unlock the CAD.";
+        alertEl.classList.remove("hidden");
+        statusEl.textContent = "Access denied or missing Discord division role.";
+        statusEl.style.color = "#fca5a5";
+        if (allowedEl) allowedEl.textContent = "None";
+        pillEl.textContent = "Role Check: Denied";
+        return;
+      }
+
+      state.discord.verified = true;
+      state.discord.allowedDepts = matchedDepts;
+      alertEl.classList.add("hidden");
+      statusEl.textContent = `Verified in Discord Server with ${matchedDepts.length} division role(s).`;
+      statusEl.style.color = "#86efac";
+      if (allowedEl) allowedEl.textContent = matchedDepts.map(d => DEPT_LABELS[d]).join(", ");
+      pillEl.textContent = "Role Check: Verified";
+
+      applyAllowedDepartmentsToUI();
+
+      document.getElementById("discord-gate-screen").classList.add("hidden");
+      document.getElementById("home-screen").classList.remove("hidden");
+    }
+
+    function toggleCompactHud() {
+      const ws = document.getElementById("cad-workspace");
+      ws.classList.toggle("compact-mode");
+    }
+
+    function togglePinnedOverlay() {
+      const ws = document.getElementById("cad-workspace");
+      const btn = document.getElementById("pin-overlay-btn");
+      ws.classList.add("compact-mode");
+      const isPinned = ws.classList.toggle("pinned-overlay");
+      if (btn) {
+        btn.textContent = isPinned ? "📌 Pinned (Stay Open)" : "📌 Pin MDT";
+        btn.classList.toggle("btn-primary", isPinned);
+        btn.classList.toggle("btn-ghost", !isPinned);
+      }
+      addLog(isPinned ? "MDT pinned as a floating window." : "MDT unpinned to full workspace.");
+    }
+
+    async function openPopOutWindow() {
+      if (!state.discord.verified) {
+        return;
+      }
+
+      if ("documentPictureInPicture" in window && window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === "function") {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({
+            width: 460,
+            height: 740
+          });
+
+          [...document.styleSheets].forEach((sheet) => {
+            try {
+              if (sheet.cssRules) {
+                const style = pipWin.document.createElement("style");
+                style.textContent = [...sheet.cssRules].map((r) => r.cssText).join("\n");
+                pipWin.document.head.appendChild(style);
+              }
+            } catch (e) {
+              if (sheet.href) {
+                const link = pipWin.document.createElement("link");
+                link.rel = "stylesheet";
+                link.href = sheet.href;
+                pipWin.document.head.appendChild(link);
+              }
+            }
+          });
+
+          const ws = document.getElementById("cad-workspace");
+          const parentSlot = ws.parentNode;
+          const nextSibling = ws.nextSibling;
+
+          ws.classList.remove("hidden", "pinned-overlay");
+          ws.classList.add("compact-mode");
+          pipWin.document.body.appendChild(ws);
+
+          pipWin.addEventListener("pagehide", () => {
+            if (nextSibling && nextSibling.parentNode === parentSlot) {
+              parentSlot.insertBefore(ws, nextSibling);
+            } else {
+              parentSlot.appendChild(ws);
+            }
+            ws.classList.remove("compact-mode");
+            renderAll();
+          });
+
+          addLog("Always-on-top Picture-in-Picture MDT opened.");
+          return;
+        } catch (err) {
+          // Fall through to standard popup window
+        }
+      }
+
+      const features = "popup=yes,width=480,height=760,left=80,top=80,resizable=yes,scrollbars=yes";
+      const popWin = window.open(window.location.href, "LACountyMDTPopOut", features);
+      if (popWin) {
+        popWin.focus();
+        addLog("Pop-out MDT window opened.");
+      } else {
+        togglePinnedOverlay();
+      }
+    }
+
+    const DEPT_LABELS = {
+      DISPATCH: "Dispatch",
+      POLICE: "LAPD (Police)",
+      CHP: "CHP (Highway Patrol)",
+      SHERIFF: "LASD (Sheriff)",
+      FIRE: "LAFD (Fire) / LAcoFD (Fire)",
+      EMS: "EMS",
+      DOT: "CalTrans (DOT)",
+      CIV: "Civilian"
+    };
+
+    const state = {
+      loggedIn: false,
+      currentUser: null,
+      activeTab: "calls",
+      discord: {
+        verified: false,
+        inviteUrl: "https://discord.gg/C6BRGSHCRm",
+        allowedDepts: [],
+        roleMap: {
+          DISPATCH: "1582289128689635390",
+          POLICE: "1582288681203404831",
+          CHP: "1582288891203817583",
+          SHERIFF: "1582288590514298950",
+          FIRE: "1582288749742657632",
+          EMS: "1582293223337099264",
+          DOT: "1582288797163454595",
+          CIV: "1582288797163454595"
+        }
+      },
+      districtMode: "CITY",
+      lacBeat: "CITY MARINA (GRID 30-50)",
+      lacChannel: "TAC-1 (PRIMARY)",
+      signal100: { active: false, location: "", by: "" },
+      muted: false,
+      sirenTimer: null,
+      dispatchTone: { active: false, targets: [], toneType: "", location: "", by: "" },
+      pdPanic: { active: false, location: "", by: "" },
+      units: [],
+      calls: [],
+      civilians: [],
+      bolos: [],
+      logs: [
+        { time: nowTime(), text: "System initialized." }
+      ]
+    };
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function addLog(text) {
+      state.logs.unshift({ time: nowTime(), text });
+      if (state.logs.length > 60) state.logs.pop();
+      renderToneAndPanicBanners();
+      renderRadioLog();
+    }
+
+    // WEB AUDIO API: PANIC SIREN, STATION TONES & ATTACH/REMOVE PINGS
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!window._cadAudioCtx) window._cadAudioCtx = new Ctx();
+      if (window._cadAudioCtx.state === "suspended") window._cadAudioCtx.resume();
+      return window._cadAudioCtx;
+    }
+
+    function playPanicSirenOnce() {
+      if (state.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const steps = [
+        { f: 980, t: 0, d: 0.22 },
+        { f: 650, t: 0.22, d: 0.22 },
+        { f: 980, t: 0.44, d: 0.22 },
+        { f: 650, t: 0.66, d: 0.22 },
+        { f: 1120, t: 0.92, d: 0.35 }
+      ];
+
+      steps.forEach(s => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(s.f, now + s.t);
+        gain.gain.setValueAtTime(0.001, now + s.t);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + s.t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + s.t + s.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + s.t);
+        osc.stop(now + s.t + s.d + 0.02);
+      });
+    }
+
+    function playDispatchPing(mode) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const freqs = mode === "ATTACH" ? [660, 990] : [880, 520];
+      freqs.forEach((freq, idx) => {
+        const start = now + idx * 0.16;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.34, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.16);
+      });
+    }
+
+    function triggerDispatchPing(mode, message) {
+      playDispatchPing(mode);
+      const banner = document.getElementById("dispatch-ping-banner");
+      const textEl = document.getElementById("dispatch-ping-text");
+      banner.classList.remove("hidden", "removed");
+      if (mode === "REMOVE") {
+        banner.classList.add("removed");
+        textEl.textContent = `🔕 DISPATCH REMOVED FROM CALL: ${message}`;
+      } else {
+        textEl.textContent = `🔔 DISPATCH ATTACHED TO CALL: ${message}`;
+      }
+      addLog(textEl.textContent);
+    }
+
+    function dismissPingBanner() {
+      document.getElementById("dispatch-ping-banner").classList.add("hidden");
+    }
+
+    // NAVIGATION
+    function goToHome() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("cad-workspace").classList.add("hidden");
+      document.getElementById("home-screen").classList.remove("hidden");
+    }
+
+    function goToLogin() {
+      document.getElementById("home-screen").classList.add("hidden");
+      document.getElementById("cad-workspace").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const dept = document.getElementById("login-dept").value;
+      const csInputEl = document.getElementById("login-callsign");
+      if (dept !== "CIV") enforceDigitsOnly(csInputEl);
+      const rawCallsign = dept === "CIV" ? "N/A" : csInputEl.value.trim();
+      const name = document.getElementById("login-name").value.trim();
+      const code = document.getElementById("login-code").value.trim();
+      const errEl = document.getElementById("login-error");
+
+      if (code !== ACCESS_CODE) {
+        errEl.textContent = "Invalid enter code.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (dept !== "CIV" && !/^\d{2,3}$/.test(rawCallsign)) {
+        errEl.textContent = "Unit number must be 2 to 3 digits.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const formattedCallsign = normalizeDesignatedCallsign(dept, rawCallsign);
+      const formatCfg = CALLSIGN_FORMATS[dept];
+      if (formatCfg && !formatCfg.pattern.test(formattedCallsign)) {
+        errEl.textContent = `Invalid callsign for ${DEPT_LABELS[dept]}. ${formatCfg.rule}.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      enterWorkspace(dept, formattedCallsign, name);
+    }
+
+    const FIRE_UNIT_PREFIXES = {
+      E: { prefix: "E", label: "Engine" },
+      T: { prefix: "T", label: "Tower" },
+      USR: { prefix: "USR", label: "Urban Search And Rescue" },
+      BC: { prefix: "BC", label: "Battalion Chief" },
+      Brush: { prefix: "Brush", label: "Brush" }
+    };
+
+    const CALLSIGN_FORMATS = {
+      DISPATCH: {
+        pattern: /^CNTL-\d{2,3}$/,
+        rule: "Dispatch uses CNTL-## or CNTL-### (2 to 3 digits)"
+      },
+      POLICE: {
+        pattern: /^1-Adam-\d{2,3}$/,
+        rule: "LAPD uses 1-Adam-## or 1-Adam-### (2 to 3 digits)"
+      },
+      CHP: {
+        pattern: /^1-King-\d{2,3}$/,
+        rule: "CHP uses 1-King-## or 1-King-### (2 to 3 digits)"
+      },
+      SHERIFF: {
+        pattern: /^1-David-\d{2,3}$/,
+        rule: "LASD uses 1-David-## or 1-David-### (2 to 3 digits)"
+      },
+      FIRE: {
+        pattern: /^(E|T|USR|BC|Brush)-\d{2,3}$/,
+        rule: "LAFD/LAcoFD uses 2 to 3 digits (e.g. E-## or E-###)"
+      },
+      EMS: {
+        pattern: /^(R|M)-\d{2,3}$/,
+        rule: "EMS uses 2 to 3 digits (e.g. R-## or R-###)"
+      },
+      DOT: {
+        pattern: /^CT-\d{2,3}$/,
+        rule: "CalTrans uses 2 to 3 digits (e.g. CT-## or CT-###)"
+      },
+      CIV: {
+        pattern: /^N\/A$/,
+        rule: "Civilian callsign is N/A"
+      }
+    };
+
+    function enforceDigitsOnly(inputEl) {
+      if (!inputEl) return;
+      inputEl.value = inputEl.value.replace(/\D+/g, "");
+    }
+
+    function normalizeDesignatedCallsign(dept, rawCallsign) {
+      if (dept === "CIV") return "N/A";
+      const digitsOnly = (rawCallsign || "").replace(/\D+/g, "").slice(0, 3);
+      if (!digitsOnly) return "";
+
+      if (dept === "FIRE") {
+        const unitType = document.getElementById("login-fire-unit-type")?.value || "E";
+        const cfgType = FIRE_UNIT_PREFIXES[unitType] || FIRE_UNIT_PREFIXES.E;
+        return `${cfgType.prefix}-${digitsOnly}`;
+      }
+
+      if (dept === "DISPATCH") return `CNTL-${digitsOnly}`;
+      if (dept === "POLICE") return `1-Adam-${digitsOnly}`;
+      if (dept === "CHP") return `1-King-${digitsOnly}`;
+      if (dept === "SHERIFF") return `1-David-${digitsOnly}`;
+      if (dept === "EMS") return `R-${digitsOnly}`;
+      if (dept === "DOT") return `CT-${digitsOnly}`;
+      return digitsOnly;
+    }
+
+    function getCallsignPrefix(dept) {
+      if (dept === "FIRE") {
+        const unitType = document.getElementById("login-fire-unit-type")?.value || "E";
+        const fCfg = FIRE_UNIT_PREFIXES[unitType] || FIRE_UNIT_PREFIXES.E;
+        return `${fCfg.prefix}-`;
+      }
+      const prefixes = {
+        DISPATCH: "CNTL-",
+        POLICE: "1-Adam-",
+        CHP: "1-King-",
+        SHERIFF: "1-David-",
+        EMS: "R-",
+        DOT: "CT-"
+      };
+      return prefixes[dept] || "";
+    }
+
+    function updateLiveCallsignPreview() {
+      const deptEl = document.getElementById("login-dept");
+      const csEl = document.getElementById("login-callsign");
+      const prevEl = document.getElementById("login-callsign-preview");
+      if (!deptEl || !csEl || !prevEl) return;
+
+      const dept = deptEl.value;
+      if (dept === "CIV") {
+        prevEl.textContent = "N/A";
+        return;
+      }
+
+      const prefix = getCallsignPrefix(dept);
+      const digits = (csEl.value || "").replace(/\D+/g, "").slice(0, 3);
+      if (!digits) {
+        prevEl.textContent = `${prefix}##(###)`;
+        return;
+      }
+      if (digits.length < 2) {
+        prevEl.textContent = `${prefix}${digits}# (min 2)`;
+        return;
+      }
+      prevEl.textContent = `${prefix}${digits}`;
+    }
+
+    function updateCallsignPlaceholderForDept() {
+      const deptEl = document.getElementById("login-dept");
+      const csEl = document.getElementById("login-callsign");
+      const csLabel = document.getElementById("login-callsign-label");
+      const csPrefix = document.getElementById("login-callsign-prefix");
+      const csGroup = document.getElementById("callsign-field-group");
+      const fireGroup = document.getElementById("fire-unit-type-group");
+      if (!deptEl || !csEl) return;
+
+      const dept = deptEl.value;
+      if (fireGroup) fireGroup.classList.toggle("hidden", dept !== "FIRE");
+
+      if (dept === "CIV") {
+        csEl.required = false;
+        csEl.value = "N/A";
+        csEl.disabled = true;
+        if (csGroup) csGroup.classList.add("hidden");
+        updateLiveCallsignPreview();
+        return;
+      }
+
+      csEl.disabled = false;
+      csEl.required = true;
+      if (csGroup) csGroup.classList.remove("hidden");
+      if (csEl.value === "N/A") csEl.value = "";
+      enforceDigitsOnly(csEl);
+
+      csEl.minLength = 2;
+      csEl.maxLength = 3;
+      csEl.placeholder = "##/###";
+      if (csPrefix) csPrefix.textContent = getCallsignPrefix(dept);
+
+      if (dept === "FIRE") {
+        const unitType = document.getElementById("login-fire-unit-type")?.value || "E";
+        const fCfg = FIRE_UNIT_PREFIXES[unitType] || FIRE_UNIT_PREFIXES.E;
+        if (csLabel) csLabel.textContent = `${fCfg.label} Number`;
+        updateLiveCallsignPreview();
+        return;
+      }
+
+      const labels = {
+        DISPATCH: "Dispatch Number",
+        POLICE: "LAPD Beat Number",
+        CHP: "CHP Unit Number",
+        SHERIFF: "LASD Unit Number",
+        EMS: "EMS Unit Number",
+        DOT: "CalTrans Number"
+      };
+      if (csLabel) csLabel.textContent = labels[dept] || "Unit Number";
+      updateLiveCallsignPreview();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const deptEl = document.getElementById("login-dept");
+      if (deptEl) {
+        deptEl.addEventListener("change", updateCallsignPlaceholderForDept);
+        updateCallsignPlaceholderForDept();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const rawRoles = params.get("discord_roles");
+      const discordError = params.get("discord_error");
+      if (rawRoles) {
+        try {
+          const roleIds = JSON.parse(rawRoles);
+          verifyDiscordRoleIds(roleIds);
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (e) {
+          verifyDiscordRoles([]);
+        }
+      } else if (discordError) {
+        verifyDiscordRoles([]);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    });
+
+    function enterWorkspace(dept, callsign, name) {
+      if (state.discord.verified && Array.isArray(state.discord.allowedDepts) && state.discord.allowedDepts.length > 0 && !state.discord.allowedDepts.includes(dept)) {
+        dept = state.discord.allowedDepts[0];
+      }
+
+      if (dept !== "CIV") {
+        const existingUnit = state.units.find(u => u.callsign === callsign);
+        const isDifferentPerson = existingUnit && existingUnit.name.trim().toLowerCase() !== name.trim().toLowerCase();
+        const isDifferentSession = !state.loggedIn || !state.currentUser || state.currentUser.callsign !== callsign;
+
+        if (existingUnit && (isDifferentPerson || isDifferentSession)) {
+          const errEl = document.getElementById("login-error");
+          if (errEl) {
+            errEl.textContent = `Unit ${callsign} is already active (${existingUnit.name} • ${existingUnit.status}). Choose a different unit number.`;
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+      }
+
+      getAudioCtx();
+      let unit = state.units.find(u => u.callsign === callsign);
+      if (!unit) {
+        unit = { callsign, name, dept, status: "10-8 Available" };
+        state.units.push(unit);
+      } else {
+        unit.name = name;
+        unit.dept = dept;
+      }
+
+      state.loggedIn = true;
+      state.currentUser = { dept, callsign, name, status: unit.status };
+
+      document.getElementById("home-screen").classList.add("hidden");
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("cad-workspace").classList.remove("hidden");
+
+      if (dept === "CIV") {
+        switchTab("civilian");
+      } else {
+        switchTab("calls");
+      }
+
+      addLog(`${DEPT_LABELS[dept]} unit ${callsign} (${name}) logged on.`);
+      renderAll();
+    }
+
+    function logout() {
+      if (state.currentUser) {
+        const cs = state.currentUser.callsign;
+        state.units = state.units.filter(u => u.callsign !== cs);
+        state.calls.forEach(c => {
+          c.units = c.units.filter(u => u !== cs);
+        });
+        addLog(`Unit ${cs} logged off.`);
+      }
+      state.loggedIn = false;
+      state.currentUser = null;
+      goToLogin();
+    }
+
+    // DISPATCH STATION TONES & PD PANIC
+    function playDispatchStationTone(targets) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const hasFd = targets.includes("FD");
+      const hasEms = targets.includes("EMS");
+      const notes = hasFd && hasEms ? [740, 987, 740, 1174] : hasFd ? [740, 987] : [880, 1108];
+      notes.forEach((freq, i) => {
+        const start = now + i * 0.19;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.38, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.17);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.19);
+      });
+    }
+
+    function triggerDispatchTone() {
+      if (!state.currentUser || state.currentUser.dept !== "DISPATCH") return;
+      const targets = [];
+      if (document.getElementById("tone-target-EMS")?.checked) targets.push("EMS");
+      if (document.getElementById("tone-target-FD")?.checked) targets.push("FD");
+      if (document.getElementById("tone-target-PD")?.checked) targets.push("PD");
+
+      if (targets.length === 0) return;
+
+      const toneType = document.getElementById("dispatch-tone-type")?.value || "DISPATCH ALERT TONE";
+      const location = document.getElementById("dispatch-tone-loc")?.value.trim() || state.lacBeat || "Countywide";
+
+      state.dispatchTone = {
+        active: true,
+        targets,
+        toneType,
+        location,
+        by: `${state.currentUser.callsign} (${state.currentUser.name})`
+      };
+
+      playDispatchStationTone(targets);
+      addLog(`🔔 DISPATCH TONE [${targets.join(" / ")}]: ${toneType} at ${location} (by ${state.currentUser.callsign}).`);
+      renderToneAndPanicBanners();
+    }
+
+    function clearDispatchTone() {
+      state.dispatchTone = { active: false, targets: [], toneType: "", location: "", by: "" };
+      addLog("Dispatch tone cleared.");
+      renderToneAndPanicBanners();
+    }
+
+    function triggerPdPanic() {
+      if (!state.currentUser) return;
+      const locInput = document.getElementById("mdt-stop-loc")?.value.trim();
+      const location = locInput || state.lacBeat || "Active Patrol Sector";
+      const byUnit = `${state.currentUser.callsign} (${state.currentUser.name})`;
+
+      state.pdPanic = { active: true, location, by: byUnit };
+      state.muted = false;
+      setMyStatus("10-6 Busy");
+
+      state.calls.unshift({
+        id: "PANIC-" + Math.floor(100 + Math.random() * 900),
+        type: "PD PANIC BUTTON — OFFICER IN DISTRESS",
+        location,
+        dept: "POLICE",
+        priority: "1",
+        notes: `PD Panic Button activated by ${byUnit} at ${location}. Immediate backup requested.`,
+        units: [state.currentUser.callsign]
+      });
+
+      addLog(`🆘 PD PANIC BUTTON ACTIVATED by ${byUnit} at ${location}!`);
+      playPanicSirenOnce();
+      clearInterval(state.sirenTimer);
+      state.sirenTimer = setInterval(() => {
+        if ((state.signal100.active || state.pdPanic.active) && !state.muted) {
+          playPanicSirenOnce();
+        }
+      }, 6000);
+
+      renderAll();
+    }
+
+    function clearPdPanic() {
+      state.pdPanic = { active: false, location: "", by: "" };
+      if (!state.signal100.active) clearInterval(state.sirenTimer);
+      addLog("PD Panic Button cleared.");
+      renderToneAndPanicBanners();
+    }
+
+    function renderToneAndPanicBanners() {
+      const toneBanner = document.getElementById("dispatch-tone-banner");
+      if (toneBanner) {
+        if (state.dispatchTone && state.dispatchTone.active) {
+          toneBanner.classList.remove("hidden");
+          const titleEl = document.getElementById("dispatch-tone-title");
+          const detEl = document.getElementById("dispatch-tone-details");
+          if (titleEl) titleEl.textContent = `🔔 DISPATCH TONE (${state.dispatchTone.targets.join(" / ")}) — ${state.dispatchTone.toneType}`;
+          if (detEl) detEl.textContent = `Location: ${state.dispatchTone.location} | Set by: ${state.dispatchTone.by}`;
+        } else {
+          toneBanner.classList.add("hidden");
+        }
+      }
+
+      const panicBanner = document.getElementById("pd-panic-banner");
+      if (panicBanner) {
+        if (state.pdPanic && state.pdPanic.active) {
+          panicBanner.classList.remove("hidden");
+          const detEl = document.getElementById("pd-panic-details");
+          if (detEl) detEl.textContent = `Location: ${state.pdPanic.location} | Unit: ${state.pdPanic.by}`;
+        } else {
+          panicBanner.classList.add("hidden");
+        }
+      }
+    }
+
+    function setMyStatus(status) {
+      if (!state.currentUser) return;
+      state.currentUser.status = status;
+      const unit = state.units.find(u => u.callsign === state.currentUser.callsign);
+      if (unit) unit.status = status;
+      addLog(`${state.currentUser.callsign} status updated to ${status}.`);
+      renderAll();
+    }
+
+    // SIGNAL 100 WITH REQUIRED LOCATION
+    function openSignal100Modal() {
+      if (state.currentUser && state.currentUser.dept === "CIV") return;
+      const activeCall = state.calls.find(c => state.currentUser && c.units.includes(state.currentUser.callsign));
+      document.getElementById("signal100-location-input").value = activeCall ? activeCall.location : "";
+      document.getElementById("signal100-loc-error").classList.add("hidden");
+      document.getElementById("signal100-modal").classList.remove("hidden");
+    }
+
+    function closeSignal100Modal() {
+      document.getElementById("signal100-modal").classList.add("hidden");
+    }
+
+    function setSignalLocation(loc) {
+      document.getElementById("signal100-location-input").value = loc;
+      document.getElementById("signal100-loc-error").classList.add("hidden");
+    }
+
+    function confirmSignal100() {
+      const locInput = document.getElementById("signal100-location-input");
+      const location = locInput.value.trim();
+      if (!location) {
+        document.getElementById("signal100-loc-error").classList.remove("hidden");
+        return;
+      }
+
+      const byUnit = state.currentUser ? `${state.currentUser.callsign} (${state.currentUser.name})` : "Unknown Unit";
+      state.signal100 = { active: true, location, by: byUnit };
+      state.muted = false;
+      closeSignal100Modal();
+
+      state.calls.unshift({
+        id: "S100-" + Math.floor(100 + Math.random() * 900),
+        type: "SIGNAL 100 EMERGENCY",
+        location,
+        dept: "MULTI",
+        priority: "1",
+        notes: `Emergency panic triggered by ${byUnit} at ${location}.`,
+        units: state.currentUser ? [state.currentUser.callsign] : []
+      });
+
+      addLog(`🚨 SIGNAL 100 ACTIVATED by ${byUnit} at LOCATION: ${location}!`);
+      playPanicSirenOnce();
+      clearInterval(state.sirenTimer);
+      state.sirenTimer = setInterval(() => {
+        if ((state.signal100.active || state.pdPanic.active) && !state.muted) {
+          playPanicSirenOnce();
+        }
+      }, 6000);
+
+      renderAll();
+    }
+
+    function toggleMuteAlarm() {
+      state.muted = !state.muted;
+      const btn1 = document.getElementById("mute-alarm-btn");
+      const btn2 = document.getElementById("mute-panic-btn");
+      if (btn1) btn1.textContent = state.muted ? "Unmute Siren" : "Mute Siren";
+      if (btn2) btn2.textContent = state.muted ? "Unmute Siren" : "Mute Siren";
+      if (!state.muted && (state.signal100.active || state.pdPanic.active)) {
+        playPanicSirenOnce();
+      }
+    }
+
+    function clearSignal100() {
+      state.signal100 = { active: false, location: "", by: "" };
+      if (!state.pdPanic.active) clearInterval(state.sirenTimer);
+      addLog("Signal 100 cleared. Normal radio traffic resumed.");
+      renderAll();
+    }
+
+    // TABS
+    function switchTab(tab) {
+      if (state.currentUser && state.currentUser.dept === "CIV" && tab === "mdt") {
+        tab = "civilian";
+      }
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      ["calls", "mdt", "civilian", "ncic"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      renderMdt();
+      renderNcicResults();
+    }
+
+    // CALLS & DISPATCH ATTACH / REMOVE
+    function createCall(e) {
+      e.preventDefault();
+      const type = document.getElementById("call-type").value.trim();
+      const location = document.getElementById("call-loc").value.trim();
+      const dept = document.getElementById("call-dept").value;
+      const priority = document.getElementById("call-prio").value;
+      const notes = document.getElementById("call-notes").value.trim();
+
+      const call = {
+        id: "CALL-" + Math.floor(200 + Math.random() * 799),
+        type,
+        location,
+        dept,
+        priority,
+        notes,
+        units: []
+      };
+
+      state.calls.unshift(call);
+      addLog(`New ${call.id} (${type}) created at ${location}.`);
+      e.target.reset();
+      renderCalls();
+    }
+
+    function selfAttachCall(callId) {
+      if (!state.currentUser || state.currentUser.dept === "DISPATCH" || state.currentUser.dept === "CIV") return;
+      const call = state.calls.find(c => c.id === callId);
+      const cs = state.currentUser.callsign;
+      if (!call || call.units.includes(cs)) return;
+      call.units.push(cs);
+      setMyStatus("10-15 En Route");
+      triggerDispatchPing("ATTACH", `${cs} attached to ${call.id} (${call.type} at ${call.location})`);
+      renderCalls();
+    }
+
+    const pendingCallSelections = {};
+
+    function togglePendingUnit(callId, cs) {
+      if (!pendingCallSelections[callId]) {
+        pendingCallSelections[callId] = new Set();
+      }
+      const set = pendingCallSelections[callId];
+      if (set.has(cs)) {
+        set.delete(cs);
+      } else {
+        set.add(cs);
+      }
+      renderCalls();
+    }
+
+    function dispatchAttachSelectedUnits(callId) {
+      const set = pendingCallSelections[callId];
+      if (!set || set.size === 0) return;
+      const call = state.calls.find(c => c.id === callId);
+      if (!call) return;
+
+      const newlyAttached = [];
+      set.forEach(cs => {
+        const unitObj = state.units.find(u => u.callsign === cs);
+        if (!unitObj || unitObj.dept === "CIV" || unitObj.dept === "DISPATCH") return;
+        if (!call.units.includes(cs)) {
+          call.units.push(cs);
+          unitObj.status = "10-15 En Route";
+          newlyAttached.push(cs);
+          if (state.currentUser && state.currentUser.callsign === cs) {
+            state.currentUser.status = "10-15 En Route";
+          }
+        }
+      });
+
+      pendingCallSelections[callId] = new Set();
+
+      if (newlyAttached.length > 0) {
+        if (state.currentUser && newlyAttached.includes(state.currentUser.callsign)) {
+          triggerDispatchPing("ATTACH", `Dispatch assigned ${newlyAttached.join(", ")} to ${call.id} (${call.location})`);
+        } else {
+          playDispatchPing("ATTACH");
+          addLog(`Dispatch attached ${newlyAttached.join(", ")} to ${call.id} (${call.location}).`);
+        }
+      }
+      renderAll();
+    }
+
+    function removeUnitFromCall(callId, cs) {
+      const call = state.calls.find(c => c.id === callId);
+      if (!call) return;
+      call.units = call.units.filter(u => u !== cs);
+      const unitObj = state.units.find(u => u.callsign === cs);
+      if (unitObj) unitObj.status = "10-8 Available";
+      if (state.currentUser && state.currentUser.callsign === cs) {
+        state.currentUser.status = "10-8 Available";
+        triggerDispatchPing("REMOVE", `Dispatch removed ${cs} from ${call.id} (${call.location})`);
+      } else {
+        playDispatchPing("REMOVE");
+        addLog(`Dispatch removed ${cs} from ${call.id} (${call.location}).`);
+      }
+      renderAll();
+    }
+
+    function clearCall(callId) {
+      const call = state.calls.find(c => c.id === callId);
+      if (call) {
+        call.units.forEach(cs => {
+          const u = state.units.find(x => x.callsign === cs);
+          if (u) u.status = "10-8 Available";
+          if (state.currentUser && state.currentUser.callsign === cs) {
+            state.currentUser.status = "10-8 Available";
+          }
+        });
+      }
+      state.calls = state.calls.filter(c => c.id !== callId);
+      addLog(`Call ${callId} cleared and closed.`);
+      renderAll();
+    }
+
+    function renderCalls() {
+      const list = document.getElementById("calls-list");
+      const isDispatch = state.currentUser && state.currentUser.dept === "DISPATCH";
+      const isFieldUnit = state.currentUser && state.currentUser.dept !== "CIV" && state.currentUser.dept !== "DISPATCH";
+
+      if (state.calls.length === 0) {
+        list.innerHTML = `<div class="panel"><p>No active calls in queue.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = state.calls.map((c) => {
+        const selectedSet = pendingCallSelections[c.id] || new Set();
+        const assignableUnits = state.units.filter(u => u.dept !== "CIV" && u.dept !== "DISPATCH" && !c.units.includes(u.callsign));
+
+        const multiPickerHtml = isDispatch
+          ? `
+            <div class="multi-unit-picker">
+              <div style="width:100%; font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
+                Click units to multi-select (${selectedSet.size} selected) — Dispatchers excluded
+              </div>
+              ${
+                assignableUnits.length
+                  ? assignableUnits.map(u => {
+                      const isSel = selectedSet.has(u.callsign);
+                      return `<button type="button" class="unit-pick-btn ${isSel ? "selected" : ""}" onclick="togglePendingUnit('${c.id}', '${u.callsign}')">${isSel ? "✓ " : "+ "}${u.callsign} (${u.status})</button>`;
+                    }).join("")
+                  : `<span style="font-size:0.76rem; color:var(--text-dim);">No unassigned field units online.</span>`
+              }
+            </div>
+          `
+          : "";
+
+        const unitChips = c.units.length
+          ? c.units.map(cs => `
+              <span class="unit-chip">
+                ${cs}
+                ${isDispatch ? `<button title="Remove unit" style="background:none; color:#fca5a5; font-weight:800; padding:0 2px;" onclick="removeUnitFromCall('${c.id}', '${cs}')">×</button>` : ""}
+              </span>
+            `).join("")
+          : `<span style="font-size:0.78rem; color:var(--text-dim);">No units attached</span>`;
+
+        return `
+          <div class="call-card prio-${c.priority}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong>${c.id} • ${c.type}</strong>
+                <span class="badge dept-${c.dept === "MULTI" ? "DISPATCH" : c.dept}" style="margin-left:6px;">${c.dept === "MULTI" ? "Multi-Agency" : DEPT_LABELS[c.dept]}</span>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.08);">Priority ${c.priority}</span>
+            </div>
+            <div style="font-size:0.84rem; color:var(--accent-blue); margin-top:4px;">📍 ${c.location}</div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${c.notes}</p>
+            <div style="margin-top:8px;">${unitChips}</div>
+            ${multiPickerHtml}
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center;">
+              ${isFieldUnit ? `<button class="btn btn-success btn-sm" onclick="selfAttachCall('${c.id}')">Attach Self</button>` : ""}
+              ${isDispatch ? `
+                <button class="btn btn-primary btn-sm" onclick="dispatchAttachSelectedUnits('${c.id}')">Attach Selected (${selectedSet.size})</button>
+                <button class="btn btn-ghost btn-sm" onclick="clearCall('${c.id}')">Close Call</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // LA COUNTY MDT CONTROLS
+    const DISTRICT_CONFIG = {
+      CITY: {
+        tag: "CITY DISTRICT (LA)",
+        agencies: "LAPD (Police) / CHP (Highway Patrol) / LASD (Sheriff) / LAFD (Fire) / EMS / CalTrans (DOT)",
+        deptLabels: {
+          POLICE: "LAPD (Police)",
+          CHP: "CHP (Highway Patrol)",
+          SHERIFF: "LASD (Sheriff — City Liaison)",
+          FIRE: "LAFD (Fire)",
+          EMS: "EMS",
+          DOT: "CalTrans (DOT)"
+        }
+      },
+      COUNTY: {
+        tag: "FULL COUNTY DISTRICT (LA)",
+        agencies: "CHP (Highway Patrol) / LASD (Sheriff) / LAcoFD (Fire) / EMS / CalTrans (DOT)",
+        deptLabels: {
+          CHP: "CHP (Highway Patrol — County)",
+          SHERIFF: "LASD (Sheriff — Full County)",
+          FIRE: "LAcoFD (Fire)",
+          EMS: "EMS",
+          DOT: "CalTrans (DOT)"
+        }
+      }
+    };
+
+    function getAgencyLabelForDept(dept) {
+      const mode = state.districtMode || "CITY";
+      const cfg = DISTRICT_CONFIG[mode] || DISTRICT_CONFIG.CITY;
+      if (cfg.deptLabels[dept]) return cfg.deptLabels[dept];
+      return DEPT_LABELS[dept] || dept;
+    }
+
+    function setDistrictMode(mode) {
+      state.districtMode = mode === "COUNTY" ? "COUNTY" : "CITY";
+      const cfg = DISTRICT_CONFIG[state.districtMode];
+      const tagEl = document.getElementById("lac-district-tag");
+      const agenciesEl = document.getElementById("lac-agencies-line");
+      const selEl = document.getElementById("lac-district-select");
+      if (tagEl) tagEl.textContent = cfg.tag;
+      if (agenciesEl) agenciesEl.textContent = cfg.agencies;
+      if (selEl) selEl.value = state.districtMode;
+      if (state.currentUser) {
+        addLog(`MDT switched to ${cfg.tag}: ${cfg.agencies}.`);
+      }
+      renderAll();
+    }
+
+    function setLacBeat(beat) {
+      state.lacBeat = beat;
+      const disp = document.getElementById("lac-beat-display");
+      if (disp) disp.textContent = beat;
+      if (state.currentUser) addLog(`${state.currentUser.callsign} MDT beat set to ${beat}.`);
+    }
+
+    function setLacChannel(ch) {
+      state.lacChannel = ch;
+      const disp = document.getElementById("lac-channel-display");
+      if (disp) disp.textContent = ch;
+      if (state.currentUser) addLog(`${state.currentUser.callsign} switched radio channel to ${ch}.`);
+    }
+
+    function logTrafficStopMdt() {
+      if (!state.currentUser) return;
+      const loc = document.getElementById("mdt-stop-loc")?.value.trim() || state.lacBeat || "Highway 1";
+      const plate = document.getElementById("mdt-stop-plate")?.value.trim().toUpperCase() || "UNKN-PLT";
+      setMyStatus("10-6 Busy");
+      state.calls.unshift({
+        id: "STOP-" + Math.floor(100 + Math.random() * 899),
+        type: "MDT Traffic Stop",
+        location: loc,
+        dept: state.currentUser.dept === "CIV" ? "POLICE" : state.currentUser.dept,
+        priority: "2",
+        notes: `Unit ${state.currentUser.callsign} initiated traffic stop on plate ${plate} at ${loc}.`,
+        units: [state.currentUser.callsign]
+      });
+      addLog(`LA County MDT: ${state.currentUser.callsign} on traffic stop (Plate: ${plate}) at ${loc}.`);
+      renderCalls();
+    }
+
+    // DIVISION MDT
+    function renderMdt() {
+      const box = document.getElementById("mdt-content");
+      if (!state.currentUser) return;
+      const d = state.currentUser.dept;
+      const beat = state.lacBeat || "CITY MARINA (GRID 30-50)";
+      const ch = state.lacChannel || "TAC-1 (PRIMARY)";
+      box.innerHTML = `
+        <div class="section-title">
+          <span>${getAgencyLabelForDept(d)} — ${DISTRICT_CONFIG[state.districtMode || "CITY"].tag}</span>
+          <span class="lac-tag">${beat} • ${ch}</span>
+        </div>
+        <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:10px;">
+          Active District Agencies: <strong>${DISTRICT_CONFIG[state.districtMode || "CITY"].agencies}</strong>
+        </div>
+        <p style="margin-bottom:12px;">Unit <strong>${state.currentUser.callsign}</strong> (${state.currentUser.name}) • Status: <strong>${state.currentUser.status}</strong></p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          ${(d === "POLICE" || d === "CHP" || d === "SHERIFF") ? `<button class="btn btn-danger btn-sm" onclick="triggerPdPanic()">🆘 PD Panic Button</button>` : ""}
+          <button class="btn btn-primary btn-sm" onclick="setMyStatus('10-15 En Route'); addLog('${state.currentUser.callsign} MDT: Code 3 Response on ${ch}.');">Code 3 En Route</button>
+          <button class="btn btn-ghost btn-sm" onclick="setMyStatus('10-15 En Route'); addLog('${state.currentUser.callsign} MDT: Code 2 Response on ${ch}.');">Code 2 En Route</button>
+          <button class="btn btn-success btn-sm" onclick="setMyStatus('10-97 On Scene'); addLog('${state.currentUser.callsign} MDT: On Scene at ${beat}.');">On Scene (Code 4)</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('ncic')">NCIC / DMV &amp; Wants</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div class="section-title"><span>Quick MDT Traffic Stop / Field Check</span></div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+            <input id="mdt-stop-loc" type="text" placeholder="Stop Location" value="${beat}" />
+            <input id="mdt-stop-plate" type="text" placeholder="Plate #" />
+            <button type="button" class="btn btn-warning btn-sm" onclick="logTrafficStopMdt()">Log MDT Stop</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // CIVILIAN CHARACTER CREATOR & 911
+    function saveCivilianCharacter(e) {
+      e.preventDefault();
+      const charData = {
+        name: document.getElementById("civ-name").value.trim(),
+        dob: document.getElementById("civ-dob").value.trim(),
+        license: document.getElementById("civ-license").value.trim().toUpperCase(),
+        licStatus: document.getElementById("civ-lic-status").value,
+        plate: document.getElementById("civ-plate").value.trim().toUpperCase(),
+        vehicle: document.getElementById("civ-vehicle").value.trim(),
+        address: document.getElementById("civ-address").value.trim(),
+        notes: document.getElementById("civ-notes").value.trim() || "None"
+      };
+
+      state.civilians.unshift(charData);
+      addLog(`Civilian character "${charData.name}" (Plate ${charData.plate}) synced to NCIC/DMV.`);
+      e.target.reset();
+      renderCivilians();
+      renderNcicResults();
+    }
+
+    function renderCivilians() {
+      const container = document.getElementById("civ-characters-list");
+      container.innerHTML = state.civilians.length
+        ? state.civilians.map(c => `
+            <div class="unit-row">
+              <div><strong>${c.name}</strong> • DOB: ${c.dob} • <span class="badge dept-CIV">${c.licStatus} (${c.license})</span></div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">Vehicle: <strong>${c.vehicle}</strong> (Plate: <strong>${c.plate}</strong>) • Addr: ${c.address}</div>
+              <div style="font-size:0.78rem; color:var(--text-dim);">Notes: ${c.notes}</div>
+            </div>
+          `).join("")
+        : `<p style="font-size:0.82rem; color:var(--text-dim);">No civilian characters created yet.</p>`;
+    }
+
+    function submitCiv911(e) {
+      e.preventDefault();
+      const type = document.getElementById("civ911-type").value.trim();
+      const location = document.getElementById("civ911-loc").value.trim();
+      const desc = document.getElementById("civ911-desc").value.trim();
+      const caller = state.currentUser ? `${state.currentUser.name} (${state.currentUser.callsign})` : "Civilian Caller";
+
+      state.calls.unshift({
+        id: "911-" + Math.floor(100 + Math.random() * 899),
+        type,
+        location,
+        dept: "MULTI",
+        priority: "1",
+        notes: `[911 from ${caller}] ${desc}`,
+        units: []
+      });
+
+      addLog(`911 Call received from ${caller} at ${location}: ${type}.`);
+      e.target.reset();
+      renderCalls();
+    }
+
+    // NCIC & BOLOS
+    function renderNcicResults() {
+      const q = (document.getElementById("ncic-query")?.value || "").trim().toLowerCase();
+      const out = document.getElementById("ncic-results");
+      if (!out) return;
+
+      const matches = state.civilians.filter(c =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.plate.toLowerCase().includes(q) ||
+        c.license.toLowerCase().includes(q) ||
+        c.vehicle.toLowerCase().includes(q)
+      );
+
+      out.innerHTML = matches.length
+        ? matches.map(c => `
+            <div class="unit-row">
+              <div><strong>${c.name}</strong> — Plate <strong>${c.plate}</strong> (${c.vehicle})</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">License: ${c.license} (${c.licStatus}) • DOB: ${c.dob} • Address: ${c.address}</div>
+            </div>
+          `).join("")
+        : `<p style="font-size:0.84rem; color:var(--text-dim);">No matching records found.</p>`;
+    }
+
+    function addBolo(e) {
+      e.preventDefault();
+      const input = document.getElementById("bolo-text");
+      const text = input.value.trim();
+      if (!text) return;
+      state.bolos.unshift(text);
+      addLog(`BOLO posted: ${text}`);
+      input.value = "";
+      renderBolos();
+    }
+
+    function renderBolos() {
+      const el = document.getElementById("bolo-list");
+      el.innerHTML = state.bolos.length
+        ? state.bolos.map((b, i) => `
+            <div class="unit-row" style="flex-direction:row; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.83rem;">⚠️ ${b}</span>
+              <button class="btn btn-ghost btn-sm" onclick="removeBolo(${i})">Clear</button>
+            </div>
+          `).join("")
+        : `<p style="font-size:0.82rem; color:var(--text-dim);">No active BOLOs.</p>`;
+    }
+
+    function removeBolo(idx) {
+      state.bolos.splice(idx, 1);
+      renderBolos();
+    }
+
+    // DISPATCH-ONLY UNIT ROSTER & TELEMETRY
+    function renderDispatchRoster() {
+      const panel = document.getElementById("dispatch-roster-panel");
+      const isDispatch = state.currentUser && state.currentUser.dept === "DISPATCH";
+      panel.classList.toggle("hidden", !isDispatch);
+      if (!isDispatch) return;
+
+      const activeUnits = state.units.filter(u => u.dept !== "CIV");
+      document.getElementById("roster-count-badge").textContent = activeUnits.length;
+      document.getElementById("dispatch-unit-roster").innerHTML = activeUnits.length
+        ? activeUnits.map(u => `
+            <div class="unit-row">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${u.callsign} • ${u.name}</strong>
+                <span class="badge dept-${u.dept}">${DEPT_LABELS[u.dept]}</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--accent-blue);">${u.status}</div>
+            </div>
+          `).join("")
+        : `<p style="font-size:0.82rem; color:var(--text-dim);">No units online.</p>`;
+    }
+
+    function renderMyTelemetry() {
+      const box = document.getElementById("my-telemetry-box");
+      if (!state.currentUser) return;
+      box.innerHTML = `
+        <div><strong>${state.currentUser.callsign}</strong> • ${state.currentUser.name}</div>
+        <div><span class="badge dept-${state.currentUser.dept}">${DEPT_LABELS[state.currentUser.dept]}</span></div>
+        <div style="font-size:0.8rem; color:var(--accent-blue);">Status: <strong>${state.currentUser.status}</strong></div>
+      `;
+    }
+
+    // RADIO LOG
+    function sendRadioMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("radio-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      const prefix = state.currentUser ? `${state.currentUser.callsign}` : "RADIO";
+      addLog(`[${prefix}]: ${msg}`);
+      input.value = "";
+    }
+
+    function renderRadioLog() {
+      const logEl = document.getElementById("radio-log");
+      if (!logEl) return;
+      logEl.innerHTML = state.logs.map(l => `
+        <div class="log-item">
+          <span style="color:var(--text-dim); font-size:0.72rem;">${l.time}</span> — ${l.text}
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      if (!state.currentUser) return;
+
+      const userBadge = document.getElementById("active-user-badge");
+      userBadge.className = `badge dept-${state.currentUser.dept}`;
+      userBadge.textContent = `${DEPT_LABELS[state.currentUser.dept]} • ${state.currentUser.callsign}`;
+
+      document.getElementById("active-status-pill").textContent = state.currentUser.status;
+
+      document.querySelectorAll(".status-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.status === state.currentUser.status);
+      });
+
+      const s100Banner = document.getElementById("signal100-banner");
+      if (state.signal100.active) {
+        s100Banner.classList.remove("hidden");
+        document.getElementById("signal100-details").textContent =
+          `Location: ${state.signal100.location} | Triggered by: ${state.signal100.by}`;
+      } else {
+        s100Banner.classList.add("hidden");
+      }
+
+      const isCiv = state.currentUser.dept === "CIV";
+      document.getElementById("unit-telemetry-panel").classList.toggle("hidden", isCiv);
+      document.getElementById("civ-sidebar-panel").classList.toggle("hidden", !isCiv);
+      const mdtTabBtn = document.getElementById("tab-btn-mdt");
+      if (mdtTabBtn) mdtTabBtn.classList.toggle("hidden", isCiv);
+
+      const s100Btn = document.querySelector(".signal100-btn");
+      if (s100Btn) s100Btn.classList.toggle("hidden", isCiv);
+
+      const lacStrip = document.querySelector(".lac-header-strip");
+      if (lacStrip) lacStrip.classList.toggle("hidden", isCiv);
+
+      if (isCiv && state.activeTab === "mdt") {
+        switchTab("civilian");
+      }
+
+      renderMyTelemetry();
+      renderDispatchRoster();
+      renderCalls();
+      renderMdt();
+      renderCivilians();
+      renderNcicResults();
+      renderBolos();
+      renderRadioLog();
+    }
+  </script>
+</body>
+</html>
